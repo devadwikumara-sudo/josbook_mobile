@@ -8,12 +8,16 @@ import 'package:josbook_mobile/features/nilai/nilai_service.dart';
 import 'package:josbook_mobile/features/unduh/unduh_service.dart';
 
 void main() {
-  testWidgets('shows only API periods and reloads values after period change', (
+  testWidgets('shows class options and reloads values for mapped periods', (
     tester,
   ) async {
     final service = _FakeNilaiService(
       periode: const [
-        NilaiPeriode(tahunAjaran: '2025/2026', semester: 'Ganjil'),
+        NilaiPeriode(
+          tahunAjaran: '2025/2026',
+          semester: 'Ganjil',
+          terpilih: true,
+        ),
         NilaiPeriode(tahunAjaran: '2024/2025', semester: 'Genap'),
       ],
       nilai: {
@@ -38,21 +42,34 @@ void main() {
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();
 
-    expect(find.text('2025/2026'), findsOneWidget);
+    expect(find.text('Kelas 11'), findsOneWidget);
     expect(find.text('Ganjil'), findsOneWidget);
-    expect(find.text('Genap'), findsNothing);
+    expect(find.text('Genap'), findsOneWidget);
     expect(find.text('87,5'), findsOneWidget);
     expect(find.text('-'), findsOneWidget);
 
     await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('2024/2025').last);
+    expect(find.text('Kelas 10'), findsOneWidget);
+    expect(find.text('Kelas 12'), findsOneWidget);
+    await tester.tap(find.text('Kelas 10').last);
+    await tester.pumpAndSettle();
+
+    expect(service.jumlahPanggilanNilai, 1);
+    expect(
+      find.text(
+        'Nilai gagal dimuat. Kelas ini atau semester ini belum bisa dibuka.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Genap'));
     await tester.pumpAndSettle();
 
     expect(service.periodeDiminta.last.tahunAjaran, '2024/2025');
     expect(service.periodeDiminta.last.semester, 'Genap');
     expect(find.text('Genap'), findsOneWidget);
-    expect(find.text('Ganjil'), findsNothing);
+    expect(find.text('Ganjil'), findsOneWidget);
     expect(find.text('78'), findsOneWidget);
     expect(find.text('78,0'), findsOneWidget);
   });
@@ -161,6 +178,45 @@ void main() {
 
     expect(find.text('Matematika'), findsOneWidget);
     expect(service.jumlahPanggilanNilai, 2);
+  });
+
+  testWidgets('does not request or download values for an unmapped class', (
+    tester,
+  ) async {
+    final service = _FakeNilaiService(
+      periode: const [
+        NilaiPeriode(tahunAjaran: '2025/2026', semester: 'Ganjil'),
+      ],
+      nilai: {
+        '2025/2026|Ganjil': const NilaiData(
+          tahunAjaran: '2025/2026',
+          semester: 'Ganjil',
+          mapel: [NilaiMapel(nama: 'Matematika', nilai: 85)],
+          rataRata: 85,
+        ),
+      },
+    );
+    final unduhService = _FakeUnduhService();
+
+    await tester.pumpWidget(_app(service, unduhService: unduhService));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kelas 12'));
+    await tester.pumpAndSettle();
+
+    expect(service.jumlahPanggilanNilai, 1);
+    expect(
+      find.text(
+        'Nilai gagal dimuat. Kelas ini atau semester ini belum bisa dibuka.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Unduh nilai semester ini'));
+    await tester.pumpAndSettle();
+
+    expect(unduhService.jenis, isNull);
   });
 
   testWidgets('downloads the selected period as nilai', (tester) async {
