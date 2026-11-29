@@ -43,7 +43,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
 
   Future<void> _unduh() async {
     final periode = _provider.periodeTerpilih;
-    if (periode == null || _sedangUnduh) return;
+    if (periode == null || _provider.data == null || _sedangUnduh) return;
 
     setState(() => _sedangUnduh = true);
     try {
@@ -128,7 +128,6 @@ class _NilaiScreenState extends State<NilaiScreen> {
 
   Widget _isi() {
     final provider = _provider;
-    final periode = provider.periodeTerpilih;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -140,23 +139,15 @@ class _NilaiScreenState extends State<NilaiScreen> {
             pesan: provider.errorPeriode!,
             onUlang: () => unawaited(provider.muatPeriode()),
           )
-        else if (periode == null)
-          const _KartuNilai(data: null)
         else ...[
           _PilihTahun(
-            nilai: periode.tahunAjaran,
-            daftar: provider.periode
-                .map((item) => item.tahunAjaran)
-                .toSet()
-                .toList(),
-            onChanged: (tahun) => unawaited(provider.pilihTahun(tahun)),
+            nilai: provider.kelasTerpilih,
+            daftar: NilaiProvider.daftarKelas,
+            onChanged: (kelas) => unawaited(provider.pilihTahun(kelas)),
           ),
           const SizedBox(height: 10),
           _PilihSemester(
-            periode: provider.periode
-                .where((item) => item.tahunAjaran == periode.tahunAjaran)
-                .toList(),
-            terpilih: periode.semester,
+            terpilih: provider.semesterTerpilih,
             onChanged: (semester) =>
                 unawaited(provider.pilihSemester(semester)),
           ),
@@ -167,6 +158,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
             _ErrorNilai(
               pesan: provider.errorNilai!,
               onUlang: () => unawaited(provider.muatNilai()),
+              tampilkanJudul: false,
             )
           else
             _KartuNilai(data: provider.data),
@@ -174,7 +166,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
         const SizedBox(height: 22),
         _TombolUnduh(
           sedangUnduh: _sedangUnduh,
-          aktif: periode != null && !provider.memuatPeriode,
+          aktif: provider.data != null && !provider.memuatNilai,
           onTap: _unduh,
         ),
       ],
@@ -226,13 +218,8 @@ class _PilihTahun extends StatelessWidget {
 }
 
 class _PilihSemester extends StatelessWidget {
-  const _PilihSemester({
-    required this.periode,
-    required this.terpilih,
-    required this.onChanged,
-  });
+  const _PilihSemester({required this.terpilih, required this.onChanged});
 
-  final List<NilaiPeriode> periode;
   final String terpilih;
   final ValueChanged<String> onChanged;
 
@@ -246,12 +233,12 @@ class _PilihSemester extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final item in periode)
+          for (final semester in NilaiProvider.daftarSemester)
             Expanded(
               child: _ItemSemester(
-                label: item.semester,
-                aktif: terpilih == item.semester,
-                onTap: () => onChanged(item.semester),
+                label: semester,
+                aktif: terpilih == semester,
+                onTap: () => onChanged(semester),
               ),
             ),
         ],
@@ -318,13 +305,19 @@ class _MemuatNilai extends StatelessWidget {
 }
 
 class _ErrorNilai extends StatelessWidget {
-  const _ErrorNilai({required this.pesan, required this.onUlang});
+  const _ErrorNilai({
+    required this.pesan,
+    required this.onUlang,
+    this.tampilkanJudul = true,
+  });
 
   final String pesan;
   final VoidCallback onUlang;
+  final bool tampilkanJudul;
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< Updated upstream
     return Column(
       children: [
         Text(
@@ -338,6 +331,16 @@ class _ErrorNilai extends StatelessWidget {
           label: const Text('Coba lagi'),
         ),
       ],
+=======
+    return ErrorStateView(
+      title: tampilkanJudul ? 'Nilai gagal dimuat.' : null,
+      message: pesan,
+      onRetry: onUlang,
+      compact: true,
+      retryIcon: Icons.refresh,
+      titleStyle: const TextStyle(color: WarnaJosBook.merah),
+      messageStyle: const TextStyle(color: WarnaJosBook.merah),
+>>>>>>> Stashed changes
     );
   }
 }
