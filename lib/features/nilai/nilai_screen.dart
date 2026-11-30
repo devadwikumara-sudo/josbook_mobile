@@ -44,7 +44,7 @@ class _NilaiScreenState extends State<NilaiScreen> {
 
   Future<void> _unduh() async {
     final periode = _provider.periodeTerpilih;
-    if (periode == null || _sedangUnduh) return;
+    if (periode == null || _provider.data == null || _sedangUnduh) return;
 
     setState(() => _sedangUnduh = true);
     try {
@@ -98,11 +98,22 @@ class _NilaiScreenState extends State<NilaiScreen> {
 
   Widget _isi() {
     final provider = _provider;
-    final periode = provider.periodeTerpilih;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
+        _PilihTahun(
+          nilai: provider.kelasTerpilih,
+          daftar: const [10, 11, 12],
+          onChanged: (kelas) => unawaited(provider.pilihKelas(kelas)),
+        ),
+        const SizedBox(height: 10),
+        _PilihSemester(
+          terpilih: provider.semesterTerpilih,
+          aktif: !provider.memuatPeriode,
+          onChanged: (semester) => unawaited(provider.pilihSemester(semester)),
+        ),
+        const SizedBox(height: 14),
         if (provider.memuatPeriode)
           const _MemuatNilai()
         else if (provider.errorPeriode != null)
@@ -110,41 +121,19 @@ class _NilaiScreenState extends State<NilaiScreen> {
             pesan: provider.errorPeriode!,
             onUlang: () => unawaited(provider.muatPeriode()),
           )
-        else if (periode == null)
-          const _KartuNilai(data: null)
-        else ...[
-          _PilihTahun(
-            nilai: periode.tahunAjaran,
-            daftar: provider.periode
-                .map((item) => item.tahunAjaran)
-                .toSet()
-                .toList(),
-            onChanged: (tahun) => unawaited(provider.pilihTahun(tahun)),
-          ),
-          const SizedBox(height: 10),
-          _PilihSemester(
-            periode: provider.periode
-                .where((item) => item.tahunAjaran == periode.tahunAjaran)
-                .toList(),
-            terpilih: periode.semester,
-            onChanged: (semester) =>
-                unawaited(provider.pilihSemester(semester)),
-          ),
-          const SizedBox(height: 14),
-          if (provider.memuatNilai)
-            const _MemuatNilai()
-          else if (provider.errorNilai != null)
-            _ErrorNilai(
-              pesan: provider.errorNilai!,
-              onUlang: () => unawaited(provider.muatNilai()),
-            )
-          else
-            _KartuNilai(data: provider.data),
-        ],
+        else if (provider.errorNilai != null)
+          _ErrorNilai(
+            pesan: provider.errorNilai!,
+            onUlang: () => unawaited(provider.muatNilai()),
+          )
+        else if (provider.memuatNilai)
+          const _MemuatNilai()
+        else
+          _KartuNilai(data: provider.data),
         const SizedBox(height: 22),
         _TombolUnduh(
           sedangUnduh: _sedangUnduh,
-          aktif: periode != null && !provider.memuatPeriode,
+          aktif: provider.data != null && !provider.memuatPeriode,
           onTap: _unduh,
         ),
       ],
@@ -159,9 +148,9 @@ class _PilihTahun extends StatelessWidget {
     required this.onChanged,
   });
 
-  final String nilai;
-  final List<String> daftar;
-  final ValueChanged<String> onChanged;
+  final int nilai;
+  final List<int> daftar;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +170,7 @@ class _PilihTahun extends StatelessWidget {
         ],
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
+        child: DropdownButton<int>(
           value: nilai,
           isExpanded: true,
           borderRadius: BorderRadius.circular(14),
@@ -195,11 +184,11 @@ class _PilihTahun extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
           items: [
-            for (final tahun in daftar)
-              DropdownMenuItem(value: tahun, child: Text(tahun)),
+            for (final kelas in daftar)
+              DropdownMenuItem(value: kelas, child: Text('Kelas $kelas')),
           ],
-          onChanged: (tahun) {
-            if (tahun != null) onChanged(tahun);
+          onChanged: (kelas) {
+            if (kelas != null) onChanged(kelas);
           },
         ),
       ),
@@ -209,13 +198,13 @@ class _PilihTahun extends StatelessWidget {
 
 class _PilihSemester extends StatelessWidget {
   const _PilihSemester({
-    required this.periode,
     required this.terpilih,
+    required this.aktif,
     required this.onChanged,
   });
 
-  final List<NilaiPeriode> periode;
   final String terpilih;
+  final bool aktif;
   final ValueChanged<String> onChanged;
 
   @override
@@ -228,12 +217,12 @@ class _PilihSemester extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final item in periode)
+          for (final semester in const ['Ganjil', 'Genap'])
             Expanded(
               child: _ItemSemester(
-                label: item.semester,
-                aktif: terpilih == item.semester,
-                onTap: () => onChanged(item.semester),
+                label: semester,
+                aktif: terpilih == semester,
+                onTap: aktif ? () => onChanged(semester) : null,
               ),
             ),
         ],
@@ -251,7 +240,7 @@ class _ItemSemester extends StatelessWidget {
 
   final String label;
   final bool aktif;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +307,6 @@ class _ErrorNilai extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ErrorStateView(
-      title: 'Nilai gagal dimuat.',
       message: pesan,
       onRetry: onUlang,
       compact: true,

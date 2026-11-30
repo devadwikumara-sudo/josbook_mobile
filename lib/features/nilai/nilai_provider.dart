@@ -1,16 +1,20 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/api_client.dart';
 import 'nilai_model.dart';
 import 'nilai_service.dart';
 
 class NilaiProvider extends ChangeNotifier {
   NilaiProvider({required NilaiService service}) : _service = service;
 
+  static const String pesanNilaiGagal =
+      'Nilai gagal dimuat. Kelas ini atau semester ini belum bisa dibuka.';
+
   final NilaiService _service;
 
   List<NilaiPeriode> periode = const [];
   NilaiPeriode? periodeTerpilih;
+  int kelasTerpilih = 10;
+  String semesterTerpilih = 'Ganjil';
   NilaiData? data;
   bool memuatPeriode = true;
   bool memuatNilai = false;
@@ -36,39 +40,66 @@ class NilaiProvider extends ChangeNotifier {
       if (request != _requestPeriode) return;
 
       periode = hasil;
-      periodeTerpilih = hasil.isEmpty
-          ? null
-          : hasil.firstWhere(
-              (item) => item.terpilih,
-              orElse: () => hasil.first,
-            );
+      final terpilih = _periodeTerpilihServer(hasil);
+      if (terpilih != null) {
+        final indexKelas = _daftarTahunAjaran.indexOf(terpilih.tahunAjaran);
+        if (indexKelas >= 0 && indexKelas < 3) {
+          kelasTerpilih = indexKelas + 10;
+          semesterTerpilih = terpilih.semester;
+          periodeTerpilih = terpilih;
+        } else {
+          periodeTerpilih = null;
+        }
+      } else {
+        periodeTerpilih = null;
+      }
       memuatPeriode = false;
+      if (periodeTerpilih == null) errorNilai = pesanNilaiGagal;
       notifyListeners();
 
       if (periodeTerpilih != null) await muatNilai();
     } catch (error) {
       if (request != _requestPeriode) return;
-      errorPeriode = _pesanError(error);
+      errorPeriode = pesanNilaiGagal;
       memuatPeriode = false;
       notifyListeners();
     }
   }
 
-  Future<void> pilihTahun(String tahunAjaran) async {
-    final pilihan = periode.where((item) => item.tahunAjaran == tahunAjaran);
-    if (pilihan.isEmpty) return;
-    await _pilihPeriode(pilihan.first);
+  Future<void> pilihKelas(int kelas) async {
+    if (memuatPeriode || kelas < 10 || kelas > 12) return;
+    kelasTerpilih = kelas;
+    await _pilihPeriodeYangCocok();
   }
 
   Future<void> pilihSemester(String semester) async {
-    final tahun = periodeTerpilih?.tahunAjaran;
-    if (tahun == null) return;
-    for (final item in periode) {
-      if (item.tahunAjaran == tahun && item.semester == semester) {
-        await _pilihPeriode(item);
-        return;
+    if (memuatPeriode || (semester != 'Ganjil' && semester != 'Genap')) return;
+    semesterTerpilih = semester;
+    await _pilihPeriodeYangCocok();
+  }
+
+  Future<void> _pilihPeriodeYangCocok() async {
+    final tahun = _tahunUntukKelas(kelasTerpilih);
+    NilaiPeriode? pilihan;
+    if (tahun != null) {
+      for (final item in periode) {
+        if (item.tahunAjaran == tahun && item.semester == semesterTerpilih) {
+          pilihan = item;
+          break;
+        }
       }
     }
+
+    if (pilihan == null) {
+      ++_requestNilai;
+      periodeTerpilih = null;
+      data = null;
+      memuatNilai = false;
+      errorNilai = pesanNilaiGagal;
+      notifyListeners();
+      return;
+    }
+    await _pilihPeriode(pilihan);
   }
 
   Future<void> _pilihPeriode(NilaiPeriode pilihan) async {
@@ -84,7 +115,10 @@ class NilaiProvider extends ChangeNotifier {
 
   Future<void> muatNilai() async {
     final pilihan = periodeTerpilih;
-    if (pilihan == null) return;
+    if (pilihan == null) {
+      await muatPeriode();
+      return;
+    }
 
     final request = ++_requestNilai;
     memuatNilai = true;
@@ -96,22 +130,9 @@ class NilaiProvider extends ChangeNotifier {
       final hasil = await _service.ambilNilai(pilihan);
       if (request != _requestNilai) return;
       data = hasil;
-    } catch (error) {
+    } catch (_) {
       if (request != _requestNilai) return;
-      // Semester yang belum memiliki nilai tetap dapat dipilih. Saat API
-      // mengembalikan 404 untuk semester kosong, tampilkan kartu kosong
-      // (bukan error) agar siswa tetap bisa melihat semua semester.
-      if (error is ApiException &&
-          (error.statusCode == 404 || error.statusCode == 204)) {
-        data = NilaiData(
-          tahunAjaran: pilihan.tahunAjaran,
-          semester: pilihan.semester,
-          mapel: const [],
-          rataRata: null,
-        );
-      } else {
-        errorNilai = _pesanError(error);
-      }
+      errorNilai = pesanNilaiGagal;
     } finally {
       if (request == _requestNilai) {
         memuatNilai = false;
@@ -120,6 +141,27 @@ class NilaiProvider extends ChangeNotifier {
     }
   }
 
-  String _pesanError(Object error) =>
-      error is ApiException ? error.pesan : 'Terjadi kesalahan. Coba lagi.';
+  List<String> get _daftarTahunAjaran {
+    final tahun = periode.map((item) => item.tahunAjaran).toSet().toList();
+    tahun.sort((a, b) {
+      final tahunA = int.tryParse(a.split('/').first);
+      final tahunB = int.tryParse(b.split('/').first);
+      if (tahunA != null && tahunB != null) return tahunA.compareTo(tahunB);
+      return a.compareTo(b);
+    });
+    return tahun;
+  }
+
+  String? _tahunUntukKelas(int kelas) {
+    final index = kelas - 10;
+    final tahun = _daftarTahunAjaran;
+    return index >= 0 && index < tahun.length ? tahun[index] : null;
+  }
+
+  NilaiPeriode? _periodeTerpilihServer(List<NilaiPeriode> daftar) {
+    for (final item in daftar) {
+      if (item.terpilih) return item;
+    }
+    return null;
+  }
 }
