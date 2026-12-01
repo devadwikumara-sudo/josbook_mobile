@@ -9,7 +9,7 @@ const String _pesanBukanSiswa =
 class AuthService {
   final ApiClient _api = ApiClient.instance;
 
-  /// Nama platform untuk layar "Sesi Aktif" (aman dipakai di Android, iOS, dan Chrome jadi baik).
+  /// Nama platform untuk layar "Sesi Aktif" (aman dipakai di Android, iOS, dan Chrome).
   String get _namaPlatform => kIsWeb ? 'Web' : defaultTargetPlatform.name;
 
   /// POST /login — menyimpan token jika berhasil, lalu mengembalikan `data`.
