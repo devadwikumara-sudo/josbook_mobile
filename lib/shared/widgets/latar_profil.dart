@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
@@ -61,7 +62,9 @@ class LatarProfil extends StatelessWidget {
                               child: _Avatar(
                                 foto: profil.foto,
                                 sedangMengubahFoto: profil.sedangMengubahFoto,
-                                onTap: () => _pilihFoto(context),
+                                onPreview: () =>
+                                    _lihatFoto(context, profil.foto),
+                                onEdit: () => _pilihFoto(context),
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -132,10 +135,57 @@ class LatarProfil extends StatelessWidget {
     );
   }
 
+  void _lihatFoto(BuildContext context, Uint8List? foto) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => _PratinjauFotoProfil(foto: foto)),
+    );
+  }
+
   Future<void> _pilihFoto(BuildContext context) async {
+    final ImageSource? sumber = await showModalBottomSheet<ImageSource>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD6E0F0),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Ubah foto profil',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeri'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Kamera'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (sumber == null || !context.mounted) return;
+
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     try {
-      final bool berhasil = await context.read<ProfilProvider>().pilihFoto();
+      final bool berhasil = await context.read<ProfilProvider>().pilihFoto(
+        sumber: sumber,
+      );
       if (!context.mounted || !berhasil) return;
       messenger
         ..hideCurrentSnackBar()
@@ -152,7 +202,9 @@ class LatarProfil extends StatelessWidget {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Galeri foto tidak dapat dibuka.')),
+          const SnackBar(
+            content: Text('Galeri atau kamera tidak dapat dibuka.'),
+          ),
         );
     }
   }
@@ -162,77 +214,127 @@ class _Avatar extends StatelessWidget {
   const _Avatar({
     this.foto,
     required this.sedangMengubahFoto,
-    required this.onTap,
+    required this.onPreview,
+    required this.onEdit,
   });
 
   final Uint8List? foto;
   final bool sedangMengubahFoto;
-  final VoidCallback onTap;
+  final VoidCallback onPreview;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Ubah foto profil',
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: sedangMengubahFoto ? null : onTap,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 96,
-              height: 96,
-              padding: const EdgeInsets.all(3),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFF2F6FED),
-              ),
-              child: ClipOval(
-                child: foto != null
-                    ? Image.memory(
-                        foto!,
-                        fit: BoxFit.cover,
-                        width: 90,
-                        height: 90,
-                      )
-                    : Container(
-                        color: const Color(0xFFDCE9FF),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.person_rounded,
-                          size: 56,
-                          color: Color(0xFF1F3A8A),
-                        ),
-                      ),
-              ),
-            ),
-            Positioned(
-              right: 0,
-              bottom: 0,
+    return SizedBox(
+      width: 96,
+      height: 96,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Semantics(
+            button: true,
+            label: 'Lihat foto profil',
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPreview,
               child: Container(
-                width: 32,
-                height: 32,
+                width: 96,
+                height: 96,
+                padding: const EdgeInsets.all(3),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
                   shape: BoxShape.circle,
+                  color: Color(0xFF2F6FED),
                 ),
-                alignment: Alignment.center,
-                child: sedangMengubahFoto
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(
-                        Icons.camera_alt_rounded,
-                        size: 18,
-                        color: WarnaJosBook.navy,
-                      ),
+                child: ClipOval(
+                  child: foto != null
+                      ? Image.memory(
+                          foto!,
+                          fit: BoxFit.cover,
+                          width: 90,
+                          height: 90,
+                        )
+                      : Container(
+                          color: const Color(0xFFDCE9FF),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.person_rounded,
+                            size: 56,
+                            color: Color(0xFF1F3A8A),
+                          ),
+                        ),
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Semantics(
+              button: true,
+              label: 'Ubah foto profil',
+              child: Material(
+                color: Colors.white,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: sedangMengubahFoto ? null : onEdit,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Center(
+                      child: sedangMengubahFoto
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(
+                              Icons.camera_alt_rounded,
+                              size: 18,
+                              color: WarnaJosBook.navy,
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PratinjauFotoProfil extends StatelessWidget {
+  const _PratinjauFotoProfil({this.foto});
+
+  final Uint8List? foto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: const Text('Foto profil'),
+      ),
+      body: Center(
+        child: foto == null
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.person_rounded, size: 88, color: Colors.white70),
+                  SizedBox(height: 12),
+                  Text(
+                    'Belum ada foto profil',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              )
+            : InteractiveViewer(
+                child: Image.memory(foto!, fit: BoxFit.contain),
+              ),
       ),
     );
   }
