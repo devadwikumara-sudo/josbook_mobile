@@ -54,15 +54,15 @@ class ProfilProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pilih foto dari galeri lalu simpan ke server.
-  Future<bool> pilihFoto() async {
+  /// Pilih foto dari galeri atau kamera lalu simpan ke server.
+  Future<bool> pilihFoto({required ImageSource sumber}) async {
     if (sedangMengubahFoto) return false;
 
     sedangMengubahFoto = true;
     notifyListeners();
     try {
       final XFile? pilihan = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
+        source: sumber,
         maxWidth: 1200,
         maxHeight: 1200,
         imageQuality: 85,
