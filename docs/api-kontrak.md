@@ -4,10 +4,11 @@ Mobile memakai API Laravel pada prefix `/api/v1`; API dan website menggunakan da
 
 ## Konfigurasi koneksi
 
-- Emulator Android debug bawaan: `http://10.0.2.2:8000/api/v1`; Flutter Web pada Laragon: `http://josbook_web.test/api/v1`; simulator iOS debug: `http://127.0.0.1:8000/api/v1`.
+- Emulator Android debug bawaan: `http://10.0.2.2:8000/api/v1`; Flutter Web debug: `http://127.0.0.1:8000/api/v1`; simulator iOS debug: `http://127.0.0.1:8000/api/v1`.
 - Untuk alamat lain, jalankan aplikasi dengan `--dart-define=API_BASE_URL=<URL_API>`.
 - `API_BASE_URL` boleh berupa alamat lengkap (`https://server/api/v1`) atau hanya alamat server (`https://server`); `/api/v1` ditambahkan otomatis bila alamat tidak memiliki jalur.
-- Perangkat fisik harus memakai alamat LAN komputer backend; jangan gunakan alamat emulator `10.0.2.2`.
+- Perangkat Android fisik harus memakai alamat LAN komputer backend (contoh `http://192.168.1.8:8000/api/v1`), bukan `127.0.0.1` atau alamat emulator `10.0.2.2`. Jalankan backend dengan bind `0.0.0.0`, pastikan perangkat dan komputer dapat saling menjangkau, serta izinkan port backend pada firewall privat.
+- Untuk pengujian rekan di jaringan lain, gunakan backend yang sudah di-deploy dan dapat dijangkau semua perangkat melalui HTTPS. Alamat LAN bersifat khusus untuk komputer/jaringan yang menjalankan backend dan tidak bisa dibuat universal hanya dengan mengubah aplikasi atau melakukan `git pull`.
 - CORS backend mengizinkan origin `localhost` hanya saat `APP_ENV=local`; origin produksi harus ditetapkan eksplisit melalui `CORS_ALLOWED_ORIGINS`.
 - Build rilis wajib menggunakan URL HTTPS. Jangan menyimpan kredensial database di aplikasi.
 
