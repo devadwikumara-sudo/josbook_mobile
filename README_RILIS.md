@@ -5,9 +5,11 @@
 - Atur `API_BASE_URL` saat build. Build release membutuhkan URL HTTPS; bila tidak
   diatur atau bukan HTTPS, aplikasi menampilkan pesan konfigurasi dan tidak
   memulai koneksi API.
-- Debug emulator memakai `http://10.0.2.2:8000/api/v1` jika define tidak diisi.
-  Untuk perangkat fisik, gunakan alamat HTTPS server atau IP LAN komputer untuk
-  debug.
+- Debug emulator Android memakai `http://10.0.2.2:8000/api/v1` dan Flutter Web
+  memakai `http://127.0.0.1:8000/api/v1` jika define tidak diisi. Untuk HP
+  Android fisik saat debug, gunakan IP LAN komputer backend dengan
+  `--dart-define=API_BASE_URL=http://IP-KOMPUTER:8000/api/v1`; komputer dan HP
+  harus dapat saling menjangkau. Build release tetap wajib memakai URL HTTPS.
 - `version` sekarang `1.0.0+1` di `pubspec.yaml` (`versionName+versionCode`).
   Naikkan build number setiap kali membuat rilis baru.
 - `applicationId` dan `namespace` saat ini sama, yaitu
@@ -72,7 +74,10 @@ flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
 Untuk HP fisik, `10.0.2.2` tidak menunjuk ke komputer host; gunakan alamat LAN
-komputer yang dapat dijangkau HP (HTTP hanya untuk debug) atau endpoint HTTPS.
+komputer yang menjalankan backend (HTTP hanya untuk debug) atau endpoint HTTPS.
+Rekan yang menguji dari jaringan lain memerlukan backend bersama yang sudah
+di-deploy melalui HTTPS; alamat LAN satu komputer tidak dapat dijangkau universal
+hanya dengan melakukan `git pull`.
 
 ## Mock
 
