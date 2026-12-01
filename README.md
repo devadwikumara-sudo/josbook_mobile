@@ -16,11 +16,19 @@ Aplikasi Flutter/Dart untuk siswa yang terhubung ke API Laravel website JosBook.
    flutter run
    ```
 
-   URL debug bawaan memakai `http://10.0.2.2:8000/api/v1` pada emulator Android dan `http://josbook_web.test/api/v1` pada Flutter Web (Laragon). Jika nama virtual host berbeda, atur `API_BASE_URL`. Backend lokal mengizinkan origin localhost pada environment Laravel `local` saja. Untuk perangkat fisik, berikan alamat LAN komputer:
+   URL debug bawaan memakai `http://10.0.2.2:8000/api/v1` pada emulator Android dan `http://127.0.0.1:8000/api/v1` pada Flutter Web. Backend lokal mengizinkan origin localhost pada environment Laravel `local` saja. Untuk menjalankan Flutter Web:
 
    ```powershell
-   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
+   flutter run -d chrome
    ```
+
+   Untuk HP Android fisik, `10.0.2.2` dan `127.0.0.1` tidak menunjuk ke komputer backend. Hubungkan HP dan komputer ke Wi-Fi yang sama, jalankan backend dengan `--host=0.0.0.0`, lalu gunakan alamat IPv4 komputer (lihat dengan `ipconfig`):
+
+   ```powershell
+   flutter run --dart-define=API_BASE_URL=http://192.168.1.8:8000/api/v1
+   ```
+
+   Ganti `192.168.1.8` dengan IPv4 komputer yang menjalankan backend. Jika Windows Firewall meminta izin, izinkan koneksi masuk ke port 8000 pada jaringan privat. Rekan yang menguji HP mereka perlu memakai alamat komputer backend yang sama dan berada di jaringan yang dapat menjangkaunya. Jika backend tidak tersedia di jaringan bersama, deploy backend ke server dengan HTTPS lalu gunakan URL HTTPS tersebut; `git pull` aplikasi saja tidak membuat backend lokal dapat diakses dari perangkat lain.
 
 3. Build selain debug harus menerima `API_BASE_URL`; build rilis hanya menerima URL HTTPS:
 
