@@ -1,8 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:share_plus/share_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
+import 'pdf_download_stub.dart'
+    if (dart.library.html) 'pdf_download_web.dart' as web_download;
 
 enum JenisUnduhan {
   biodata('bio', 'Biodata'),
@@ -18,6 +21,9 @@ enum JenisUnduhan {
 }
 
 class UnduhService {
+  static const MethodChannel _downloadChannel = MethodChannel(
+    'josbook_mobile/downloads',
+  );
   static const Set<JenisUnduhan> _tanpaPeriode = {JenisUnduhan.biodata};
 
   Future<void> unduh({
@@ -51,18 +57,22 @@ class UnduhService {
     }
 
     final namaFile = _namaFile(jenis, tahunAjaran, semester);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [
-          XFile.fromData(
-            Uint8List.fromList(bytes),
-            mimeType: 'application/pdf',
-            name: namaFile,
-          ),
-        ],
-        fileNameOverrides: [namaFile],
-        subject: 'Unduhan ${jenis.label} JosBook',
-      ),
+    final pdf = Uint8List.fromList(bytes);
+    if (kIsWeb) {
+      await web_download.downloadPdf(namaFile, pdf);
+      return;
+    }
+
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      throw UnsupportedError(
+        'Unduhan langsung belum didukung pada platform ini.',
+      );
+    }
+
+    await _downloadChannel.invokeMethod<void>(
+      'savePdf',
+      {'fileName': namaFile, 'bytes': pdf},
     );
   }
 

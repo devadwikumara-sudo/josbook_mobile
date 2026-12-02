@@ -94,6 +94,10 @@ class _UnduhScreenState extends State<UnduhScreen> {
         tahunAjaranId: _butuhPeriode ? periode?.tahunAjaranId : null,
         semester: _butuhPeriode ? periode?.semester : null,
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('PDF berhasil diunduh.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

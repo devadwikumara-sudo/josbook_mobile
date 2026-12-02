@@ -48,12 +48,18 @@ class _NilaiScreenState extends State<NilaiScreen> {
 
     setState(() => _sedangUnduh = true);
     try {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
       await _unduhService.unduh(
         jenis: JenisUnduhan.nilai,
         tahunAjaran: periode.tahunAjaran,
         tahunAjaranId: periode.tahunAjaranId,
         semester: periode.semester,
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('PDF berhasil diunduh.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -487,43 +493,32 @@ class _TombolUnduh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return KartuTekan(
-      child: Material(
-        color: aktif ? WarnaJosBook.navy : const Color(0xFF7F8B99),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: aktif && !sedangUnduh ? onTap : null,
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (sedangUnduh)
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                else
-                  const Icon(
-                    Icons.download_rounded,
-                    color: Colors.white,
-                    size: 19,
-                  ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Unduh nilai semester ini',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+      child: SizedBox(
+        height: 50,
+        child: FilledButton.icon(
+          onPressed: aktif && !sedangUnduh ? onTap : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: WarnaJosBook.navy,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: const Color(0xFF9AA5B4),
+            disabledForegroundColor: Colors.white70,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
             ),
+          ),
+          icon: sedangUnduh
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.download_for_offline_outlined),
+          label: Text(
+            sedangUnduh ? 'Menyiapkan PDF...' : 'Unduh nilai semester ini',
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
       ),
