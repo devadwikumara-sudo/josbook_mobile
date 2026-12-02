@@ -9,26 +9,21 @@ import 'package:flutter/foundation.dart';
 /// alamat server (https://server). Jalur /api/v1 dilengkapi otomatis bila alamat
 /// tidak memiliki jalur sama sekali, supaya salah ketik tidak berujung 404.
 class AppConfig {
-  static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
-  static const String _jalurApi = '/api/v1';
+  static const String _defaultHostedUrl =
+      'https://josbook.pbltifnganjuk.com/api/v1';
 
-  static String get _debugBaseUrl {
-    if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api/v1';
-    }
-    return 'http://127.0.0.1:8000/api/v1';
-  }
+  static const String _apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: _defaultHostedUrl,
+  );
+  static const String _jalurApi = '/api/v1';
 
   static String get baseUrl {
     final String configured = _apiBaseUrl.trim();
     if (configured.isNotEmpty) return normalisasiAlamat(configured);
-    return kDebugMode ? _debugBaseUrl : '';
+    return _defaultHostedUrl;
   }
 
-  /// Membuang garis miring di akhir dan menambahkan /api/v1 bila alamat hanya
-  /// berisi server (tanpa jalur, query, maupun fragmen). Alamat yang sudah
-  /// memiliki jalur dibiarkan apa adanya.
   @visibleForTesting
   static String normalisasiAlamat(String alamat) {
     final String bersih = alamat.trim().replaceAll(RegExp(r'/+$'), '');
@@ -40,14 +35,7 @@ class AppConfig {
   }
 
   static String? get configurationError {
-    final String configured = _apiBaseUrl.trim();
-    if (configured.isEmpty) {
-      return kDebugMode
-          ? null
-          : 'API_BASE_URL belum diatur. '
-                'Build kembali dengan alamat server HTTPS.';
-    }
-
+    final String configured = baseUrl;
     final Uri? uri = Uri.tryParse(configured);
     final String scheme = uri?.scheme.toLowerCase() ?? '';
     if (uri == null ||
