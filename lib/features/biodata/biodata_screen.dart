@@ -67,6 +67,10 @@ class _BiodataScreenState extends State<BiodataScreen> {
     setState(() => _sedangUnduh = true);
     try {
       await _unduhService.unduh(jenis: JenisUnduhan.biodata);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('PDF berhasil diunduh.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
