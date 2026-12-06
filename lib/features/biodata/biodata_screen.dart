@@ -177,34 +177,91 @@ class _BiodataScreenState extends State<BiodataScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        MasukBertahap(
-          tunda: const Duration(milliseconds: 70),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: garisKartuJosBook),
-              boxShadow: [
-                BoxShadow(
-                  color: WarnaJosBook.navy.withValues(alpha: 0.06),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                for (int i = 0; i < data.baris.length; i++)
-                  _BarisBiodata(
-                    label: data.baris[i].key,
-                    nilai: data.baris[i].value,
-                    terakhir: i == data.baris.length - 1,
-                  ),
-              ],
+        if (data.photos.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          MasukBertahap(
+            tunda: const Duration(milliseconds: 70),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: _dekorasiKartu(),
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 12,
+                children: [
+                  for (final foto in data.photos)
+                    SizedBox(
+                      width: 130,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.memory(
+                              foto.bytes,
+                              height: 150,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            foto.label,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: teksPudarJosBook,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
+        for (
+          int sectionIndex = 0;
+          sectionIndex < data.sections.length;
+          sectionIndex++
+        ) ...[
+          const SizedBox(height: 12),
+          MasukBertahap(
+            tunda: Duration(milliseconds: 70 + sectionIndex * 35),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: _dekorasiKartu(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    data.sections[sectionIndex].title,
+                    style: const TextStyle(
+                      color: WarnaJosBook.navy,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Divider(height: 1, color: garisKartuJosBook),
+                  const SizedBox(height: 4),
+                  for (
+                    int rowIndex = 0;
+                    rowIndex < data.sections[sectionIndex].rows.length;
+                    rowIndex++
+                  )
+                    _BarisBiodata(
+                      label: data.sections[sectionIndex].rows[rowIndex].label,
+                      nilai: data.sections[sectionIndex].rows[rowIndex].value,
+                      terakhir:
+                          rowIndex ==
+                          data.sections[sectionIndex].rows.length - 1,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         MasukBertahap(
           tunda: const Duration(milliseconds: 140),
@@ -242,6 +299,19 @@ class _BiodataScreenState extends State<BiodataScreen> {
     );
   }
 }
+
+BoxDecoration _dekorasiKartu() => BoxDecoration(
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(20),
+  border: Border.all(color: garisKartuJosBook),
+  boxShadow: [
+    BoxShadow(
+      color: WarnaJosBook.navy.withValues(alpha: 0.06),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
+    ),
+  ],
+);
 
 class _BarisBiodata extends StatelessWidget {
   const _BarisBiodata({

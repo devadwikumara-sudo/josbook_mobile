@@ -27,10 +27,21 @@ class _UnduhScreenState extends State<UnduhScreen> {
 
   JenisUnduhan _jenis = JenisUnduhan.biodata;
   List<NilaiPeriode> _periode = const [];
+  List<String> _tahunAjaranUnduhan = const [];
   NilaiPeriode? _periodeTerpilih;
   Object? _errorPeriode;
   bool _memuatPeriode = true;
   bool _sedangUnduh = false;
+  bool _filterBiodata = true;
+  bool _filterNilai = true;
+  bool _filterHadir = true;
+  bool _filterEkskul = true;
+  bool _filterKenaikan = true;
+  bool _sembunyikanSlotKosong = false;
+  final Set<String> _tingkatTerpilih = {'X', 'XI', 'XII'};
+  String _filterSemester = 'Semua';
+  String _filterKelas = 'Semua';
+  String _filterTahunAjaran = 'Semua';
 
   @override
   void initState() {
@@ -48,6 +59,8 @@ class _UnduhScreenState extends State<UnduhScreen> {
 
     try {
       final hasil = await _periodeService.ambilPeriode();
+      final tahunAjaranUnduhan = await _periodeService
+          .ambilTahunAjaranUnduhan();
       final pilihanLama = _periodeTerpilih;
       NilaiPeriode? pilihan;
       if (pilihanLama != null) {
@@ -63,6 +76,7 @@ class _UnduhScreenState extends State<UnduhScreen> {
       if (!mounted) return;
       setState(() {
         _periode = hasil;
+        _tahunAjaranUnduhan = tahunAjaranUnduhan;
         _periodeTerpilih =
             pilihan ??
             (hasil.isEmpty
@@ -84,7 +98,11 @@ class _UnduhScreenState extends State<UnduhScreen> {
 
   Future<void> _unduh() async {
     final periode = _periodeTerpilih;
-    if (_sedangUnduh || (_butuhPeriode && periode == null)) return;
+    if (_sedangUnduh ||
+        (_butuhPeriode && periode == null) ||
+        (_butuhFilterSemua && (_memuatPeriode || _errorPeriode != null))) {
+      return;
+    }
 
     setState(() => _sedangUnduh = true);
     try {
@@ -93,6 +111,20 @@ class _UnduhScreenState extends State<UnduhScreen> {
         tahunAjaran: _butuhPeriode ? periode?.tahunAjaran : null,
         tahunAjaranId: _butuhPeriode ? periode?.tahunAjaranId : null,
         semester: _butuhPeriode ? periode?.semester : null,
+        filterSemua: _butuhFilterSemua
+            ? FilterUnduhanSemua(
+                biodata: _filterBiodata,
+                nilai: _filterNilai,
+                hadir: _filterHadir,
+                ekskul: _filterEkskul,
+                kenaikanKelas: _filterKenaikan,
+                tingkat: _tingkatTerpilih.toList(growable: false),
+                semester: _filterSemester,
+                kelas: _filterKelas,
+                tahunAjaran: _filterTahunAjaran,
+                sembunyikanSlotKosong: _sembunyikanSlotKosong,
+              )
+            : null,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -115,7 +147,10 @@ class _UnduhScreenState extends State<UnduhScreen> {
     }
   }
 
-  bool get _butuhPeriode => _jenis != JenisUnduhan.biodata;
+  bool get _butuhPeriode =>
+      _jenis != JenisUnduhan.biodata && _jenis != JenisUnduhan.semua;
+
+  bool get _butuhFilterSemua => _jenis == JenisUnduhan.semua;
 
   @override
   Widget build(BuildContext context) {
@@ -198,10 +233,12 @@ class _UnduhScreenState extends State<UnduhScreen> {
                             ),
                             const SizedBox(height: 18),
                             _pilihJenis(),
-                            if (_butuhPeriode) ...[
+                            if (_butuhPeriode || _butuhFilterSemua) ...[
                               const SizedBox(height: 12),
                               if (_errorPeriode != null)
                                 _pesanErrorPeriode()
+                              else if (_butuhFilterSemua)
+                                _filterSemua()
                               else if (_periode.isEmpty && !_memuatPeriode)
                                 _pesanKosongPeriode()
                               else ...[
@@ -220,7 +257,10 @@ class _UnduhScreenState extends State<UnduhScreen> {
                                           (_butuhPeriode &&
                                               (_memuatPeriode ||
                                                   _errorPeriode != null ||
-                                                  _periodeTerpilih == null))
+                                                  _periodeTerpilih == null)) ||
+                                          (_butuhFilterSemua &&
+                                              (_memuatPeriode ||
+                                                  _errorPeriode != null))
                                       ? null
                                       : _unduh,
                                   style: FilledButton.styleFrom(
@@ -265,20 +305,24 @@ class _UnduhScreenState extends State<UnduhScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: garisKartuJosBook),
                               ),
-                              child: const Row(
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.info_outline_rounded,
                                     size: 16,
                                     color: teksPudarJosBook,
                                   ),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Semua semester dapat dipilih. Semester yang '
-                                      'belum memiliki nilai akan tampil kosong dan '
-                                      'tetap dapat diunduh.',
+                                      _butuhFilterSemua
+                                          ? 'Pilih bagian dokumen, slot akademik, '
+                                                'semester, kelas, dan tahun ajaran '
+                                                'seperti pada PDF web.'
+                                          : 'Semester yang belum memiliki nilai '
+                                                'akan tampil kosong dan tetap dapat '
+                                                'diunduh.',
                                       style: TextStyle(
                                         color: teksPudarJosBook,
                                         fontSize: 12,
@@ -325,6 +369,215 @@ class _UnduhScreenState extends State<UnduhScreen> {
       ),
     );
   }
+
+  Widget _filterSemua() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _judulFilter('Bagian yang dicetak'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            _filterChip(
+              'Biodata',
+              _filterBiodata,
+              (value) => setState(() => _filterBiodata = value),
+            ),
+            _filterChip(
+              'Nilai intrakurikuler',
+              _filterNilai,
+              (value) => setState(() => _filterNilai = value),
+            ),
+            _filterChip(
+              'Kokurikuler & ketidakhadiran',
+              _filterHadir,
+              (value) => setState(() => _filterHadir = value),
+            ),
+            _filterChip(
+              'Ekstrakurikuler',
+              _filterEkskul,
+              (value) => setState(() => _filterEkskul = value),
+            ),
+            _filterChip(
+              'Kenaikan kelas',
+              _filterKenaikan,
+              (value) => setState(() => _filterKenaikan = value),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _judulFilter('Slot akademik'),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final tingkat in const ['X', 'XI', 'XII'])
+              _filterChip(
+                tingkat,
+                _tingkatTerpilih.contains(tingkat),
+                (value) => setState(() {
+                  if (value) {
+                    _tingkatTerpilih.add(tingkat);
+                  } else {
+                    _tingkatTerpilih.remove(tingkat);
+                  }
+                }),
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: 4,
+          children: [
+            TextButton(
+              onPressed: () => setState(
+                () => _tingkatTerpilih
+                  ..clear()
+                  ..addAll(['X', 'XI', 'XII']),
+              ),
+              child: const Text('Pilih semua'),
+            ),
+            TextButton(
+              onPressed: () => setState(_tingkatTerpilih.clear),
+              child: const Text('Kosongkan'),
+            ),
+          ],
+        ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text(
+            'Sembunyikan slot kosong',
+            style: TextStyle(fontSize: 13, color: WarnaJosBook.teks),
+          ),
+          value: _sembunyikanSlotKosong,
+          onChanged: (value) =>
+              setState(() => _sembunyikanSlotKosong = value ?? false),
+        ),
+        const SizedBox(height: 8),
+        _dropdownFilter(
+          key: const ValueKey('filter-semester'),
+          label: 'Semester',
+          value: _filterSemester,
+          values: const [
+            'Semua',
+            '1',
+            '2',
+            '3',
+            '4',
+            '5',
+            '6',
+            'Ganjil',
+            'Genap',
+          ],
+          labelForValue: _labelSemester,
+          onChanged: (value) => setState(() => _filterSemester = value),
+        ),
+        const SizedBox(height: 10),
+        _dropdownFilter(
+          key: const ValueKey('filter-kelas'),
+          label: 'Kelas',
+          value: _filterKelas,
+          values: [
+            'Semua',
+            ..._periode
+                .map((item) => item.kelas)
+                .whereType<String>()
+                .where((kelas) => kelas.isNotEmpty)
+                .toSet(),
+          ],
+          labelForValue: (value) => value == 'Semua' ? 'Semua kelas' : value,
+          onChanged: (value) => setState(() => _filterKelas = value),
+        ),
+        const SizedBox(height: 10),
+        _dropdownFilter(
+          key: const ValueKey('filter-tahun-ajaran'),
+          label: 'Tahun ajaran',
+          value: _filterTahunAjaran,
+          values: ['Semua', ..._tahunAjaranUnduhan],
+          labelForValue: (value) => value,
+          onChanged: (value) => setState(() => _filterTahunAjaran = value),
+        ),
+      ],
+    );
+  }
+
+  Widget _judulFilter(String judul) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        judul,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: WarnaJosBook.teks,
+        ),
+      ),
+    );
+  }
+
+  Widget _filterChip(
+    String label,
+    bool terpilih,
+    ValueChanged<bool> onSelected,
+  ) {
+    return FilterChip(
+      label: Text(label),
+      selected: terpilih,
+      showCheckmark: true,
+      onSelected: onSelected,
+      visualDensity: VisualDensity.compact,
+    );
+  }
+
+  Widget _dropdownFilter({
+    required Key key,
+    required String label,
+    required String value,
+    required List<String> values,
+    required String Function(String value) labelForValue,
+    required ValueChanged<String> onChanged,
+  }) {
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          key: key,
+          value: value,
+          isExpanded: true,
+          items: [
+            for (final option in values)
+              DropdownMenuItem(
+                value: option,
+                child: Text(
+                  labelForValue(option),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (option) {
+            if (option != null) onChanged(option);
+          },
+        ),
+      ),
+    );
+  }
+
+  String _labelSemester(String value) => switch (value) {
+    '1' => 'Semester 1 · X Ganjil',
+    '2' => 'Semester 2 · X Genap',
+    '3' => 'Semester 3 · XI Ganjil',
+    '4' => 'Semester 4 · XI Genap',
+    '5' => 'Semester 5 · XII Ganjil',
+    '6' => 'Semester 6 · XII Genap',
+    _ => value,
+  };
 
   Widget _pilihTahun() {
     final daftarTahun = _periode

@@ -5,12 +5,18 @@ abstract class NilaiService {
   Future<List<NilaiPeriode>> ambilPeriode();
 
   Future<NilaiData> ambilNilai(NilaiPeriode periode);
+
+  Future<List<String>> ambilTahunAjaranUnduhan() async {
+    final periode = await ambilPeriode();
+    return periode.map((item) => item.tahunAjaran).toSet().toList()..sort();
+  }
 }
 
 class HttpNilaiService implements NilaiService {
   HttpNilaiService({ApiClient? api}) : _api = api ?? ApiClient.instance;
 
   final ApiClient _api;
+  List<String>? _tahunAjaranUnduhan;
 
   @override
   Future<List<NilaiPeriode>> ambilPeriode() async {
@@ -19,6 +25,10 @@ class HttpNilaiService implements NilaiService {
     if (data is! Map || data['periode'] is! List) {
       throw const FormatException('Daftar periode dari server tidak valid.');
     }
+    _tahunAjaranUnduhan = _bacaTahunAjaranUnduhan(
+      data['tahun_ajaran_unduhan'],
+      data['periode'] as List,
+    );
 
     final Object? terpilih = data['terpilih'];
     final String? tahunTerpilih = terpilih is Map
@@ -36,10 +46,12 @@ class HttpNilaiService implements NilaiService {
       final Map<String, dynamic> periode = Map<String, dynamic>.from(item);
       final Object? tahun = periode['tahun_ajaran'];
       final int? tahunId = _angka(periode['tahun_ajaran_id']);
+      final Object? kelas = periode['kelas'];
       final Object? semester = periode['semester'];
       if (tahun is! String ||
           tahun.trim().isEmpty ||
           tahunId == null ||
+          (kelas != null && kelas is! String) ||
           semester is! List) {
         throw const FormatException('Periode nilai dari server tidak valid.');
       }
@@ -61,12 +73,22 @@ class HttpNilaiService implements NilaiService {
             tahunAjaran: tahun,
             semester: nama as String,
             tahunAjaranId: tahunId,
+            kelas: kelas as String?,
             terpilih: tahun == tahunTerpilih && nama == semesterTerpilih,
           ),
         );
       }
     }
     return hasil;
+  }
+
+  @override
+  Future<List<String>> ambilTahunAjaranUnduhan() async {
+    final cached = _tahunAjaranUnduhan;
+    if (cached != null) return cached;
+
+    await ambilPeriode();
+    return _tahunAjaranUnduhan ?? const [];
   }
 
   @override
@@ -107,4 +129,24 @@ class HttpNilaiService implements NilaiService {
 
   int? _angka(Object? value) =>
       value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');
+
+  List<String> _bacaTahunAjaranUnduhan(Object? value, List periode) {
+    if (value == null) {
+      return periode
+          .whereType<Map>()
+          .map((item) => item['tahun_ajaran'])
+          .whereType<String>()
+          .toSet()
+          .toList()
+        ..sort();
+    }
+    if (value is! List || value.any((item) => item is! String)) {
+      throw const FormatException(
+        'Daftar tahun ajaran unduhan dari server tidak valid.',
+      );
+    }
+
+    final hasil = value.cast<String>().toSet().toList()..sort();
+    return hasil;
+  }
 }

@@ -3,12 +3,14 @@ class NilaiPeriode {
     required this.tahunAjaran,
     required this.semester,
     this.tahunAjaranId,
+    this.kelas,
     this.terpilih = false,
   });
 
   final String tahunAjaran;
   final String semester;
   final int? tahunAjaranId;
+  final String? kelas;
   final bool terpilih;
 }
 

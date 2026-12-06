@@ -20,6 +20,11 @@ void main() {
 
     final periode = await service.ambilPeriode();
     expect(periode, hasLength(4));
+    expect(await service.ambilTahunAjaranUnduhan(), [
+      '2024/2025',
+      '2025/2026',
+      '2026/2027',
+    ]);
     expect(
       periode.where(
         (item) => item.tahunAjaran == '2025/2026' && item.semester == 'Genap',
@@ -30,6 +35,7 @@ void main() {
       (item) => item.tahunAjaran == '2025/2026' && item.semester == 'Ganjil',
     );
     expect(terpilih.tahunAjaranId, 6);
+    expect(terpilih.kelas, 'XI-1');
     expect(terpilih.terpilih, isTrue);
 
     final nilai = await service.ambilNilai(terpilih);
@@ -63,6 +69,7 @@ class _NilaiAdapter implements HttpClientAdapter {
                 {
                   'tahun_ajaran_id': 5,
                   'tahun_ajaran': '2024/2025',
+                  'kelas': 'X-2',
                   'semester': [
                     {'nama': 'Ganjil', 'terbuka': true},
                     {'nama': 'Genap', 'terbuka': true},
@@ -71,12 +78,14 @@ class _NilaiAdapter implements HttpClientAdapter {
                 {
                   'tahun_ajaran_id': 6,
                   'tahun_ajaran': '2025/2026',
+                  'kelas': 'XI-1',
                   'semester': [
                     {'nama': 'Ganjil', 'terbuka': true},
                     {'nama': 'Genap', 'terbuka': false},
                   ],
                 },
               ],
+              'tahun_ajaran_unduhan': ['2024/2025', '2025/2026', '2026/2027'],
               'terpilih': {
                 'tahun_ajaran_id': 6,
                 'tahun_ajaran': '2025/2026',

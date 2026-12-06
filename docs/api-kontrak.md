@@ -43,15 +43,19 @@ Setelah kata sandi diganti lewat tautan, semua perangkat dikeluarkan dan siswa l
 | DELETE | `/sesi` atau `/sesi/{id}` | Cabut satu atau semua sesi |
 | POST | `/logout` | Cabut sesi saat ini |
 
+`GET /biodata` mengembalikan data register peserta didik A-I seperti yang dicetak pada PDF, termasuk alamat, kesehatan, pendidikan, orang tua/wali, dan informasi kelulusan. Foto yang tersedia dikirim sebagai data URI. Aplikasi hanya menampilkan field yang memiliki data dan tidak mencampur biodata dengan nilai atau riwayat akademik.
+
 ### Nilai
 
-`GET /nilai` tanpa query mengembalikan periode yang tersedia dan periode terpilih. Setiap periode berisi `tahun_ajaran_id`, `tahun_ajaran`, dan daftar semester beserta status `terbuka`. Untuk mengambil data periode, gunakan `GET /nilai?ta=<tahun_ajaran_id>&semester=Ganjil|Genap`. Respons nilai berisi `terpilih`, `nilai` (nama mata pelajaran berada di field `mapel`), dan `rata_rata`. Aplikasi tidak menghitung ulang rata-rata.
+`GET /nilai` tanpa query mengembalikan periode yang tersedia dan periode terpilih. Setiap periode berisi `tahun_ajaran_id`, `tahun_ajaran`, dan daftar semester beserta status `terbuka`. Field `tahun_ajaran_unduhan` berisi rentang tahun ajaran siswa untuk filter PDF "Semua", termasuk tahun yang disimpulkan dari tingkat kelas, tanggal diterima, atau tahun lulus ketika riwayat sebagian belum tercatat. Untuk mengambil data periode, gunakan `GET /nilai?ta=<tahun_ajaran_id>&semester=Ganjil|Genap`. Respons nilai berisi `terpilih`, `nilai` (nama mata pelajaran berada di field `mapel`), dan `rata_rata`. Aplikasi tidak menghitung ulang rata-rata.
 
 ### Unduhan
 
-`GET /unduh/{jenis}` mengembalikan PDF: `bio`, `nilai`, `hadir`, `ekskul`, atau `all`. Jenis selain `bio` membutuhkan query `ta=<tahun_ajaran_id>&semester=Ganjil|Genap`.
+`GET /unduh/{jenis}` mengembalikan PDF: `bio`, `nilai`, `hadir`, `ekskul`, atau `all`. Jenis `nilai`, `hadir`, dan `ekskul` membutuhkan query `ta=<tahun_ajaran_id>&semester=Ganjil|Genap`.
 
-Isi PDF sama dengan cetak PDF di web (kertas F4): `bio` memuat Buku Induk (register A-I dengan pas foto); `nilai`, `hadir`, dan `ekskul` memuat laporan capaian pembelajaran (intrakurikuler, kokurikuler, ekstrakurikuler, ketidakhadiran) untuk satu periode; `all` memuat keduanya. Isinya dibatasi pada siswa yang login dan pada periode yang sudah terbuka (403 bila belum). Bagian "Kenaikan Kelas" hanya dicetak pada `all` setelah keputusannya tersimpan di server.
+`all` menerima filter PDF seperti web melalui `filter_applied=1`, `bio`, `nilai`, `hadir`, `ekskul`, `naik`, `slots[]=X|XI|XII`, `sem=Semua|Ganjil|Genap|1..6`, `kelas_filter`, `ta`, dan `hide_empty`. Pilihan tahun divalidasi terhadap rentang sekolah siswa; pilihan kelas divalidasi terhadap riwayatnya. Slot akademik berlaku saat `sem=Semua`; pilihan semester tertentu mengikuti aturan filter web. Jika filter tidak dikirim, format lama `ta=<tahun_ajaran_id>&semester=Ganjil|Genap` tetap didukung.
+
+Isi PDF sama dengan cetak PDF di web (kertas F4): `bio` memuat Buku Induk (register A-I dengan pas foto); `nilai`, `hadir`, dan `ekskul` memuat laporan capaian pembelajaran (intrakurikuler, kokurikuler, ekstrakurikuler, ketidakhadiran) untuk satu periode; `all` dapat memuat bagian dan slot akademik yang dipilih. Isinya dibatasi pada siswa yang login. Bagian "Kenaikan Kelas" hanya dicetak setelah keputusan tersimpan di server.
 
 ## Bentuk error
 

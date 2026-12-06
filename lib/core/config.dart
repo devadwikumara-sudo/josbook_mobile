@@ -12,16 +12,21 @@ class AppConfig {
   static const String _defaultHostedUrl =
       'https://josbook.pbltifnganjuk.com/api/v1';
 
-  static const String _apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: _defaultHostedUrl,
-  );
+  static const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
   static const String _jalurApi = '/api/v1';
+
+  static String get _debugBaseUrl {
+    if (kIsWeb) return 'http://127.0.0.1:8000/api/v1';
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api/v1';
+    }
+    return 'http://127.0.0.1:8000/api/v1';
+  }
 
   static String get baseUrl {
     final String configured = _apiBaseUrl.trim();
     if (configured.isNotEmpty) return normalisasiAlamat(configured);
-    return _defaultHostedUrl;
+    return kDebugMode ? _debugBaseUrl : _defaultHostedUrl;
   }
 
   @visibleForTesting

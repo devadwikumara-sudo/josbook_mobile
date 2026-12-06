@@ -271,6 +271,10 @@ class _FakeNilaiService implements NilaiService {
     }
     return nilai['${pilihan.tahunAjaran}|${pilihan.semester}']!;
   }
+
+  @override
+  Future<List<String>> ambilTahunAjaranUnduhan() async =>
+      periode.map((item) => item.tahunAjaran).toSet().toList()..sort();
 }
 
 class _FakeUnduhService extends UnduhService {
@@ -285,6 +289,7 @@ class _FakeUnduhService extends UnduhService {
     String? tahunAjaran,
     int? tahunAjaranId,
     String? semester,
+    FilterUnduhanSemua? filterSemua,
   }) async {
     this.jenis = jenis;
     this.tahunAjaran = tahunAjaran;
