@@ -5,26 +5,42 @@ import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets/latar_profil.dart';
 
-/// Bantuan: FAQ (isi sama dengan prototype) + tombol Chat Admin.
+/// Bantuan: FAQ dan tombol Chat Admin.
 class BantuanScreen extends StatelessWidget {
   const BantuanScreen({super.key});
 
   static const List<(String, String)> _faq = [
     (
-      'Cara melakukan absensi',
-      'Absensi dicatat oleh wali kelas dan dapat dilihat di menu Nilai dan Biodata.',
+      'Cara melihat biodata',
+      'Buka menu Biodata di navigasi bawah. Data biodata bersifat hanya lihat dan tidak dapat diubah sendiri.',
     ),
     (
-      'Cara melihat riwayat absensi',
-      'Buka menu Unduh lalu pilih Hadir untuk melihat riwayat per semester.',
+      'Cara melihat nilai per semester',
+      'Buka menu Nilai, pilih kelas (10/11/12), lalu pilih semester Ganjil atau Genap. Rata-rata nilai tampil di bagian bawah daftar.',
+    ),
+    (
+      'Cara mengunduh dokumen PDF',
+      'Buka menu Unduh, pilih jenis dokumen (Biodata, Nilai, Hadir, Ekskul, atau Semua), lalu tekan tombol Unduh PDF.',
+    ),
+    (
+      'Kenapa nilai semester saya kosong?',
+      'Semester yang belum memiliki nilai akan tampil kosong, namun tetap dapat diunduh. Nilai akan muncul setelah diinput oleh pihak sekolah.',
+    ),
+    (
+      'Data biodata saya salah, bagaimana mengubahnya?',
+      'Biodata tidak dapat diubah dari aplikasi. Silakan hubungi admin melalui Chat Admin atau wali kelas.',
     ),
     (
       'Cara mengubah profil',
-      'Buka Profil, pilih Edit Profil, ubah email, nomor HP, atau alamat, lalu simpan.',
+      'Buka menu Profil > Edit Profil, ubah data yang tersedia, lalu simpan.',
     ),
     (
       'Cara mengganti password',
-      'Buka Profil, pilih Ganti Password, isi password lama dan baru.',
+      'Buka menu Profil > Ganti Password, masukkan password lama dan password baru, lalu simpan.',
+    ),
+    (
+      'Di mana riwayat unduhan saya?',
+      'Tekan ikon lonceng di beranda untuk membuka halaman Notifikasi. Setiap unduhan PDF yang berhasil tercatat di sana.',
     ),
   ];
 
@@ -34,7 +50,9 @@ class BantuanScreen extends StatelessWidget {
     if (KontakAdmin.whatsapp.isEmpty) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Kontak admin belum diatur. Hubungi admin sekolah langsung.'),
+          content: Text(
+            'Kontak admin belum diatur. Hubungi admin sekolah langsung.',
+          ),
         ),
       );
       return;
@@ -71,8 +89,11 @@ class BantuanScreen extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.help_outline_rounded,
-                      size: 20, color: Color(0xFF8A94A6)),
+                  Icon(
+                    Icons.help_outline_rounded,
+                    size: 20,
+                    color: Color(0xFF8A94A6),
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'FAQ',
@@ -96,8 +117,11 @@ class BantuanScreen extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.headset_mic_outlined,
-                      size: 18, color: Color(0xFF8A94A6)),
+                  Icon(
+                    Icons.headset_mic_outlined,
+                    size: 18,
+                    color: Color(0xFF8A94A6),
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Hubungi Admin',
