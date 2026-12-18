@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:josbook_mobile/core/config.dart';
 
 void main() {
+  test('kontak admin menggunakan nomor WhatsApp bawaan', () {
+    expect(KontakAdmin.whatsapp, '6281233103663');
+  });
+
   group('AppConfig.normalisasiAlamat', () {
     test('melengkapi alamat server tanpa jalur dengan /api/v1', () {
       expect(

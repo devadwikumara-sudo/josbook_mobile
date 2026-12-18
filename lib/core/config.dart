@@ -58,8 +58,9 @@ class AppConfig {
 }
 
 /// Nomor WhatsApp admin sekolah untuk tombol "Chat Admin" (format 62812…, tanpa +).
-/// Isi saat menjalankan/membangun aplikasi:
-///   flutter run --dart-define=ADMIN_WA=6281234567890
 class KontakAdmin {
-  static const String whatsapp = String.fromEnvironment('ADMIN_WA');
+  static const String whatsapp = String.fromEnvironment(
+    'ADMIN_WA',
+    defaultValue: '6281233103663',
+  );
 }
