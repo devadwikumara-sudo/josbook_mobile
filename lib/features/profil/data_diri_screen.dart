@@ -32,10 +32,16 @@ class _DataDiriScreenState extends State<DataDiriScreen> {
     final baris = <_Baris>[
       _Baris(Icons.person_outline_rounded, 'Nama Lengkap', isi(d?.nama)),
       _Baris(Icons.school_outlined, 'Kelas', isi(d?.kelas)),
-      _Baris(Icons.wc_rounded, 'Jenis Kelamin',
-          isi(d?.jenisKelamin, 'Tidak Diketahui')),
-      _Baris(Icons.cake_outlined, 'Tempat / Tanggal Lahir',
-          d?.tempatTanggalLahir ?? '-'),
+      _Baris(
+        Icons.wc_rounded,
+        'Jenis Kelamin',
+        isi(d?.jenisKelamin, 'Tidak Diketahui'),
+      ),
+      _Baris(
+        Icons.cake_outlined,
+        'Tempat / Tanggal Lahir',
+        d?.tempatTanggalLahir ?? '-',
+      ),
       _Baris(Icons.home_outlined, 'Alamat', isi(d?.alamat)),
       _Baris(Icons.mail_outline_rounded, 'Email', isi(d?.email)),
       _Baris(Icons.phone_outlined, 'Nomor HP', isi(d?.nomorHp)),
@@ -43,7 +49,7 @@ class _DataDiriScreenState extends State<DataDiriScreen> {
 
     return LatarProfil(
       judul: 'Data Diri',
-      kembaliKe: '/profil',
+      kembaliKe: '/home',
       isi: [
         KartuProfil(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

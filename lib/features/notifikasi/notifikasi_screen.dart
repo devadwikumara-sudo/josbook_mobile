@@ -75,13 +75,8 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
             children: [
               HeaderHalamanJosBook(
                 judul: 'Notifikasi',
-                onKembali: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/home');
-                  }
-                },
+                tooltipKembali: 'Kembali ke Home',
+                onKembali: () => context.go('/home'),
               ),
               Expanded(
                 child: AnimatedBuilder(
@@ -203,68 +198,68 @@ class _KartuNotifikasi extends StatelessWidget {
                 ),
               ],
             ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 21,
-                backgroundColor: warna.withValues(alpha: 0.12),
-                child: Icon(
-                  Icons.notifications_active_outlined,
-                  color: warna,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.judul,
-                      style: const TextStyle(
-                        color: WarnaJosBook.navy,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.deskripsi,
-                      style: const TextStyle(
-                        color: WarnaJosBook.teks,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      formatWaktuWib(item.waktu),
-                      style: const TextStyle(
-                        color: Color(0xFF718096),
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!item.dibaca) ...[
-                const SizedBox(width: 8),
-                Semantics(
-                  label: 'Belum dibaca',
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 5),
-                    child: CircleAvatar(
-                      radius: 5,
-                      backgroundColor: Color(0xFF2F80ED),
-                    ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 21,
+                  backgroundColor: warna.withValues(alpha: 0.12),
+                  child: Icon(
+                    Icons.notifications_active_outlined,
+                    color: warna,
+                    size: 22,
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.judul,
+                        style: const TextStyle(
+                          color: WarnaJosBook.navy,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.deskripsi,
+                        style: const TextStyle(
+                          color: WarnaJosBook.teks,
+                          fontSize: 13,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        formatWaktuWib(item.waktu),
+                        style: const TextStyle(
+                          color: Color(0xFF718096),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!item.dibaca) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    label: 'Belum dibaca',
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 5),
+                      child: CircleAvatar(
+                        radius: 5,
+                        backgroundColor: Color(0xFF2F80ED),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

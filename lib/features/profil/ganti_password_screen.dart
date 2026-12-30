@@ -80,7 +80,7 @@ class _GantiPasswordScreenState extends State<GantiPasswordScreen> {
   Widget build(BuildContext context) {
     return LatarProfil(
       judul: 'Ganti Password',
-      kembaliKe: '/profil',
+      kembaliKe: '/home',
       isi: [
         KartuProfil(
           child: Form(
@@ -106,7 +106,9 @@ class _GantiPasswordScreenState extends State<GantiPasswordScreen> {
                   validator: (v) {
                     final s = v ?? '';
                     if (s.isEmpty) return 'Isi password baru.';
-                    if (s.length < 8) return 'Password baru minimal 8 karakter.';
+                    if (s.length < 8) {
+                      return 'Password baru minimal 8 karakter.';
+                    }
                     if (s == _lama.text) {
                       return 'Password baru harus berbeda dari password lama.';
                     }
@@ -120,8 +122,9 @@ class _GantiPasswordScreenState extends State<GantiPasswordScreen> {
                   terlihat: _lihatKonfirmasi,
                   ubah: () =>
                       setState(() => _lihatKonfirmasi = !_lihatKonfirmasi),
-                  validator: (v) =>
-                      v != _baru.text ? 'Konfirmasi password tidak sama.' : null,
+                  validator: (v) => v != _baru.text
+                      ? 'Konfirmasi password tidak sama.'
+                      : null,
                 ),
                 if (_error != null)
                   Padding(

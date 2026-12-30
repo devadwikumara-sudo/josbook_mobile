@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config.dart';
@@ -80,7 +81,7 @@ class BantuanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LatarProfil(
       judul: 'Bantuan',
-      kembaliKe: '/profil',
+      kembaliKe: '/home',
       denganHeaderPengguna: false,
       isi: [
         KartuProfil(
@@ -159,6 +160,26 @@ class BantuanScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          height: 44,
+          child: OutlinedButton.icon(
+            onPressed: () => context.go('/home'),
+            icon: const Icon(Icons.arrow_back_rounded, size: 18),
+            label: const Text(
+              'Kembali ke Home',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF1F6FEB),
+              side: const BorderSide(color: Color(0xFF1F6FEB)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
         ),
       ],

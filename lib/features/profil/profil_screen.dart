@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -25,6 +26,33 @@ class _ProfilScreenState extends State<ProfilScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ProfilProvider>().muat();
     });
+  }
+
+  Future<void> _konfirmasiKeluarAplikasi(BuildContext context) async {
+    final keluar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar aplikasi?'),
+        content: const Text('Aplikasi akan ditutup.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFE41E4D),
+            ),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (keluar == true) {
+      await SystemNavigator.pop();
+    }
   }
 
   @override
@@ -76,6 +104,27 @@ class _ProfilScreenState extends State<ProfilScreen> {
               icon: const Icon(Icons.logout_rounded, size: 18),
               label: const Text(
                 'Keluar Sesi',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        KartuTekan(
+          child: SizedBox(
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: () => _konfirmasiKeluarAplikasi(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFE41E4D),
+                side: const BorderSide(color: Color(0xFFE41E4D)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+              label: const Text(
+                'Keluar Aplikasi',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
               ),
             ),

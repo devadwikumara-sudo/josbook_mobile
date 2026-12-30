@@ -93,7 +93,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
   Widget build(BuildContext context) {
     return LatarProfil(
       judul: 'Edit Profil',
-      kembaliKe: '/profil',
+      kembaliKe: '/home',
       isi: [
         KartuProfil(
           child: Form(
@@ -106,11 +106,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                   controller: _nama,
                   aktif: false,
                 ),
-                IsianProfil(
-                  label: 'Kelas',
-                  controller: _kelas,
-                  aktif: false,
-                ),
+                IsianProfil(label: 'Kelas', controller: _kelas, aktif: false),
                 IsianProfil(
                   label: 'Email',
                   controller: _email,
@@ -118,7 +114,9 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
                   validator: (v) {
                     final s = (v ?? '').trim();
                     if (s.isEmpty) return 'Email wajib diisi.';
-                    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s);
+                    final ok = RegExp(
+                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                    ).hasMatch(s);
                     return ok ? null : 'Format email tidak valid.';
                   },
                 ),

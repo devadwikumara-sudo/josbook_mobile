@@ -46,6 +46,7 @@ class LatarProfil extends StatelessWidget {
             children: [
               HeaderHalamanJosBook(
                 judul: judul,
+                tooltipKembali: 'Kembali ke Home',
                 onKembali: () => context.go(kembaliKe),
               ),
               Expanded(
