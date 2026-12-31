@@ -59,8 +59,5 @@ class AppConfig {
 
 /// Nomor WhatsApp admin sekolah untuk tombol "Chat Admin" (format 62812…, tanpa +).
 class KontakAdmin {
-  static const String whatsapp = String.fromEnvironment(
-    'ADMIN_WA',
-    defaultValue: '6281233103663',
-  );
+  static const String whatsapp = '6281233103663';
 }

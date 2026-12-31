@@ -59,9 +59,11 @@ class BantuanScreen extends StatelessWidget {
       return;
     }
 
-    final uri = Uri.parse(
-      'https://wa.me/${KontakAdmin.whatsapp}'
-      '?text=${Uri.encodeComponent('Halo Admin JosBook, saya butuh bantuan.')}',
+    final uri = Uri(
+      scheme: 'https',
+      host: 'wa.me',
+      pathSegments: [KontakAdmin.whatsapp],
+      queryParameters: {'text': 'Halo Admin JosBook, saya butuh bantuan.'},
     );
 
     bool berhasil = false;

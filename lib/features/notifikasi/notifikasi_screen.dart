@@ -171,12 +171,32 @@ class _KartuNotifikasi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color warna = switch (item.jenis.toLowerCase()) {
-      'peringatan' || 'warning' => const Color(0xFFED9B24),
-      'berhasil' || 'success' => const Color(0xFF25A56A),
-      'nilai' || 'akademik' => const Color(0xFF397DE0),
-      _ => const Color(0xFF8264C8),
-    };
+    final String jenis = item.jenis.toLowerCase();
+    final String teks = '${item.judul} ${item.deskripsi}'.toLowerCase();
+    final bool peringatan =
+        jenis == 'peringatan' ||
+        jenis == 'warning' ||
+        teks.contains('peringatan');
+    final bool nilai =
+        jenis == 'nilai' || jenis == 'akademik' || teks.contains('nilai');
+    final bool berhasil =
+        jenis == 'berhasil' ||
+        jenis == 'success' ||
+        jenis == 'unduh' ||
+        jenis == 'download' ||
+        jenis == 'sukses' ||
+        teks.contains('berhasil') ||
+        teks.contains('unduh') ||
+        teks.contains('tersimpan') ||
+        teks.contains('sukses');
+
+    final Color warna = peringatan
+        ? const Color(0xFFED9B24)
+        : nilai
+        ? const Color(0xFF397DE0)
+        : berhasil
+        ? const Color(0xFF25A56A)
+        : const Color(0xFF25A56A);
 
     return KartuTekan(
       child: Material(
@@ -205,7 +225,9 @@ class _KartuNotifikasi extends StatelessWidget {
                   radius: 21,
                   backgroundColor: warna.withValues(alpha: 0.12),
                   child: Icon(
-                    Icons.notifications_active_outlined,
+                    berhasil
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.notifications_active_outlined,
                     color: warna,
                     size: 22,
                   ),

@@ -129,7 +129,12 @@ class _UnduhScreenState extends State<UnduhScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('PDF berhasil diunduh.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('PDF berhasil diunduh dan tersimpan ke perangkat.'),
+            backgroundColor: Color(0xFF25A56A),
+          ),
+        );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

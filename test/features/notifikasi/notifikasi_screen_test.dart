@@ -29,6 +29,27 @@ void main() {
     expect(daftar.items.single.deskripsi, 'Perubahan profil telah tersimpan.');
   });
 
+  test('parses notification aliases and direct data lists', () {
+    final daftar = DaftarNotifikasi.dariJson({
+      'data': [
+        {
+          'id_notifikasi': '8',
+          'title': 'Sesi login baru',
+          'message': 'Sesi baru terdeteksi.',
+          'tanggal': '2026-11-19T02:00:00Z',
+          'type': 'peringatan',
+          'read_at': '2026-11-19T03:00:00Z',
+        },
+      ],
+      'jumlah_belum_dibaca': '0',
+    });
+
+    expect(daftar.jumlahBelumDibaca, 0);
+    expect(daftar.items.single.id, '8');
+    expect(daftar.items.single.judul, 'Sesi login baru');
+    expect(daftar.items.single.dibaca, isTrue);
+  });
+
   testWidgets('loads notification cards and marks unread items as read', (
     tester,
   ) async {
@@ -124,6 +145,40 @@ void main() {
     expect(service.jumlahPercobaanTandai, 1);
     expect(service.idDitandai, ['2']);
     expect(_finderTitikBelumDibaca(), findsNothing);
+  });
+
+  testWidgets('download notifications and other success types use green', (
+    tester,
+  ) async {
+    final service = _FakeNotifikasiService(
+      const DaftarNotifikasi(
+        items: [
+          Notifikasi(
+            id: '3',
+            judul: 'Unduhan berhasil',
+            deskripsi: 'PDF tersimpan ke perangkat.',
+            waktu: '2026-11-13T01:00:00Z',
+            jenis: 'info',
+            dibaca: true,
+          ),
+        ],
+        jumlahBelumDibaca: 0,
+      ),
+    );
+
+    await tester.pumpWidget(_app(service));
+    await tester.pumpAndSettle();
+
+    final CircleAvatar ikon = tester.widget(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CircleAvatar &&
+            widget.radius == 21 &&
+            widget.backgroundColor ==
+                const Color(0xFF25A56A).withValues(alpha: 0.12),
+      ),
+    );
+    expect(ikon.child, isA<Icon>());
   });
 }
 

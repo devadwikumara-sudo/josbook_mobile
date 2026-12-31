@@ -105,9 +105,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _muatUlangKonten() async {
+    await Future.wait<void>([_muat(), _notifikasiProvider.muat()]);
+  }
+
   void _ulang() {
     setState(() => _memuat = true);
-    _muat();
+    unawaited(_muatUlangKonten());
   }
 
   void _info(String pesan) {
@@ -231,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
       key: const ValueKey('konten'),
       color: WarnaJosBook.biru,
       backgroundColor: Colors.white,
-      onRefresh: _muat,
+      onRefresh: _muatUlangKonten,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
